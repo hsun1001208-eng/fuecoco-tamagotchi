@@ -1,53 +1,76 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>呆火鱷養成</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cfe8ec">
+<title>呆火鱷</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app" id="app">
-    <!-- 頂部數值 -->
-    <header class="header">
-      <div class="name">呆火鱷</div>
-      <div class="meters">
-        <div class="meter">飽食 <div class="bar"><div class="fill" id="h-bar" style="width: 80%;"></div></div></div>
-        <div class="meter">心情 <div class="bar"><div class="fill" id="m-bar" style="width: 80%;"></div></div></div>
-        <div class="meter">體力 <div class="bar"><div class="fill" id="e-bar" style="width: 80%;"></div></div></div>
-      </div>
-    </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-1.6 1.5-1.6 1.5-3.2M13 8c0-1.6 1.5-1.6 1.5-3.2"/></symbol>
+  <symbol id="i-clean" viewBox="0 0 24 24"><path d="M15 3l-3.5 8"/><path d="M7.5 11h8.2l2.8 10H5z"/><path d="M10 16l-.6 5M14 16l.6 5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-4.8-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.200-8 11-8 11z"/></symbol>
+</svg>
 
-    <!-- 中間互動區 -->
-    <main class="main-stage">
-      <div class="speech" id="speech">嗨！今天想做什麼？</div>
-      
-      <div class="pet-box" id="pet-box" onclick="tapPet()">
-        <div class="clean-avatar">
-          <div class="head-shape">
-            <div class="tuft"></div>
-            <div class="eye-dot left"></div>
-            <div class="eye-dot right"></div>
-            <div class="snout">
-              <div class="tooth"></div>
-            </div>
-          </div>
-          <div class="belly-mark"></div>
-        </div>
-        <div class="shadow"></div>
-      </div>
+<main id="app" class="day">
+  <header class="stats">
+    <div class="stat" data-k="hunger"><span>飽食度</span><i><b></b></i></div>
+    <div class="stat" data-k="mood"><span>心情</span><i><b></b></i></div>
+    <div class="stat" data-k="energy"><span>體力</span><i><b></b></i></div>
+    <div class="bond"><svg class="ic"><use href="#i-heart"/></svg><span id="bond">親密度 Lv.1</span></div>
+  </header>
 
-      <div class="poop" id="poop" style="display: none;" onclick="cleanPoop()" title="點擊清理"></div>
-    </main>
+  <section id="stage">
+    <div id="msg" role="status"></div>
+    <div id="zzz" aria-hidden="true"><span>Z</span><span>Z</span><span>Z</span></div>
+    <button id="pet" class="happy" aria-label="撫摸呆火鱷">
+      <svg viewBox="0 0 200 230">
+        <ellipse class="shadow" cx="100" cy="218" rx="62" ry="9"/>
+        <g class="body">
+          <ellipse cx="68" cy="208" rx="20" ry="11" fill="#c93a2f"/>
+          <ellipse cx="132" cy="208" rx="20" ry="11" fill="#c93a2f"/>
+          <ellipse cx="100" cy="162" rx="52" ry="50" fill="#e5483b"/>
+          <rect x="74" y="128" width="52" height="64" rx="16" fill="#f6c343"/>
+          <path d="M80 148h40M80 166h40" stroke="#e0a92a" stroke-width="3" stroke-linecap="round"/>
+          <ellipse class="arm" cx="48" cy="156" rx="12" ry="19" fill="#d63f33" transform="rotate(18 48 156)"/>
+          <ellipse class="arm r" cx="152" cy="156" rx="12" ry="19" fill="#d63f33" transform="rotate(-18 152 156)"/>
+          <path d="M92 40C74 36 62 18 66 4c14 3 26 15 26 36z" fill="#f6c343"/>
+          <path d="M108 40c18-4 30-22 26-36-14 3-26 15-26 36z" fill="#f6c343"/>
+          <ellipse cx="100" cy="82" rx="68" ry="54" fill="#e5483b"/>
+          <path d="M100 142C54 114 46 78 72 72c14-3 25 4 28 12 3-8 14-15 28-12 26 6 18 42-28 70z" fill="#fff4e6"/>
+          <circle cx="86" cy="96" r="2.6" fill="#c93a2f"/><circle cx="114" cy="96" r="2.6" fill="#c93a2f"/>
+          <circle cx="68" cy="102" r="7" fill="#ff9a8a" opacity=".55"/><circle cx="132" cy="102" r="7" fill="#ff9a8a" opacity=".55"/>
+          <g class="eyes">
+            <g class="eye"><circle cx="70" cy="64" r="8.5" fill="#2b1b1b"/><circle cx="73" cy="61" r="3" fill="#fff"/></g>
+            <g class="eye"><circle cx="130" cy="64" r="8.5" fill="#2b1b1b"/><circle cx="133" cy="61" r="3" fill="#fff"/></g>
+          </g>
+          <g class="shut" fill="none" stroke="#2b1b1b" stroke-width="4" stroke-linecap="round"><path d="M62 66q8 7 16 0M122 66q8 7 16 0"/></g>
+          <g class="mouth m-happy" fill="none" stroke="#2b1b1b" stroke-width="4" stroke-linecap="round"><path d="M72 108Q100 130 128 108"/></g>
+          <g class="mouth m-sad" fill="none" stroke="#2b1b1b" stroke-width="4" stroke-linecap="round"><path d="M80 120Q100 106 120 120"/></g>
+          <g class="mouth m-open"><path d="M72 106Q100 112 128 106Q126 134 100 136Q74 134 72 106z" fill="#7a1f1f"/><ellipse cx="100" cy="127" rx="13" ry="6" fill="#ff8c7c"/></g>
+        </g>
+      </svg>
+    </button>
+    <div id="poops"></div>
+    <div id="fx"></div>
+  </section>
 
-    <!-- 底部操作按鈕 -->
-    <nav class="footer">
-      <button class="btn" onclick="feed()">餵食</button>
-      <button class="btn" onclick="cleanPoop()">打掃</button>
-      <button class="btn" onclick="toggleSleep()" id="sleep-btn">睡眠</button>
-    </nav>
+  <div id="menu" hidden>
+    <button data-food="berry"><b>橙橙果</b><small>飽食 +18　心情 +4</small></button>
+    <button data-food="curry"><b>辣味咖哩</b><small>飽食 +32　心情 +10</small></button>
+    <button data-food="feast"><b>火辣大餐</b><small>飽食 +50　心情 +14</small></button>
   </div>
 
-  <script src="script.js"></script>
+  <nav class="dock">
+    <button id="bFeed"><svg class="ic"><use href="#i-food"/></svg><span>餵食</span></button>
+    <button id="bClean"><svg class="ic"><use href="#i-clean"/></svg><span>打掃</span><em id="cnt" hidden></em></button>
+    <button id="bSleep"><svg class="ic"><use href="#i-moon"/></svg><span>睡覺</span></button>
+  </nav>
+</main>
+<script src="script.js"></script>
 </body>
 </html>
