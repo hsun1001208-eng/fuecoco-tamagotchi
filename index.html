@@ -3,43 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>呆火鱷養成模擬器 | Fuecoco Care</title>
+  <title>寶可夢：呆火鱷育成日記</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="game-world" id="game-world">
-    <!-- 天空裝飾（太陽/月亮/雲朵/星星） -->
-    <div class="sky-objects">
-      <div class="celestial-body" id="celestial"></div>
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="stars" id="stars"></div>
+    <!-- 天空背景 -->
+    <div class="sky">
+      <div class="sun-moon" id="sun-moon"></div>
+      <div class="clouds">
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+      </div>
     </div>
 
-    <!-- 頂部狀態欄 -->
+    <!-- 頂部資訊列 -->
     <header class="hud-top">
-      <div class="profile-card">
+      <div class="trainer-card">
         <div class="level-badge">Lv.<span id="level-val">1</span></div>
-        <div class="profile-info">
-          <div class="pet-name">呆火鱷 <span class="title-tag" id="title-val">貪吃小鱷</span></div>
-          <div class="exp-bar-bg">
-            <div class="exp-bar-fill" id="exp-bar" style="width: 20%;"></div>
-          </div>
+        <div class="info-text">
+          <div class="pokemon-name" id="poke-name">呆火鱷 <span class="tag" id="title-tag">初心者</span></div>
+          <div class="exp-track"><div class="exp-fill" id="exp-bar" style="width: 10%;"></div></div>
         </div>
       </div>
 
-      <div class="stats-group">
+      <div class="status-group">
         <div class="stat-pill">
-          <svg class="ui-icon" viewBox="0 0 24 24"><path fill="#e74c3c" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          <div class="bar-track"><div class="bar-fill hunger" id="hunger-bar" style="width: 80%;"></div></div>
+          <span>🍎 飽食</span>
+          <div class="mini-bar"><div class="fill hunger" id="hunger-fill" style="width: 80%;"></div></div>
         </div>
         <div class="stat-pill">
-          <svg class="ui-icon" viewBox="0 0 24 24"><path fill="#f1c40f" d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-          <div class="bar-track"><div class="bar-fill happy" id="happy-bar" style="width: 80%;"></div></div>
+          <span>⭐ 心情</span>
+          <div class="mini-bar"><div class="fill happy" id="happy-fill" style="width: 80%;"></div></div>
         </div>
         <div class="stat-pill">
-          <svg class="ui-icon" viewBox="0 0 24 24"><path fill="#2ecc71" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <div class="bar-track"><div class="bar-fill energy" id="energy-bar" style="width: 80%;"></div></div>
+          <span>⚡ 體力</span>
+          <div class="mini-bar"><div class="fill energy" id="energy-fill" style="width: 80%;"></div></div>
         </div>
       </div>
     </header>
@@ -47,207 +46,103 @@
     <!-- 遊戲主舞台 -->
     <main class="stage" id="stage">
       <!-- 對話氣泡 -->
-      <div class="speech-bubble" id="speech-bubble">呆火鱷正在好奇地看著你！</div>
+      <div class="speech-bubble" id="speech-bubble">呆火鱷正睜大眼睛看著你！</div>
 
-      <!-- 小遊戲計分板（平常隱藏） -->
+      <!-- 小遊戲 HUD -->
       <div class="minigame-hud" id="minigame-hud" style="display: none;">
-        <span>接樹果分數: <b id="game-score">0</b></span>
-        <span>剩餘時間: <b id="game-time">15</b>s</span>
-        <button class="btn-exit-game" onclick="endMiniGame()">結束</button>
+        <span>⚽ 踢球得分: <b id="score-val">0</b></span>
+        <span>⏱️ 剩餘時間: <b id="time-val">15</b>s</span>
+        <button class="stop-btn" onclick="endMiniGame()">退出</button>
       </div>
 
-      <!-- 掉落物容器（小遊戲與餵食動畫用） -->
-      <div class="falling-layer" id="falling-layer"></div>
+      <!-- 足球道具（小遊戲用） -->
+      <div class="soccer-ball" id="soccer-ball" style="display: none;" onclick="kickBall()">⚽</div>
 
-      <!-- 精細向量呆火鱷 -->
-      <div class="pet-wrapper" id="pet-wrapper" onclick="petHead()">
-        <div class="pet-shadow"></div>
-        
-        <!-- 頭頂噴火特效 -->
-        <div class="fire-burst" id="fire-burst">
-          <svg viewBox="0 0 100 100">
-            <path fill="#f39c12" d="M50 5 C30 35 15 55 35 85 C45 95 55 95 65 85 C85 55 70 35 50 5 Z"/>
-            <path fill="#f1c40f" d="M50 25 C38 45 30 60 42 82 C48 88 52 88 58 82 C70 60 62 45 50 25 Z"/>
-          </svg>
-        </div>
+      <!-- 狀態圖示（便便/生病/睡眠） -->
+      <div class="hazard-layer">
+        <div class="poop" id="poop-icon" style="display: none;" onclick="cleanPoop()" title="點擊清理便便">💩</div>
+        <div class="sick-fx" id="sick-icon" style="display: none;" title="生病了！需要吃藥">🤒</div>
+        <div class="sleep-fx" id="sleep-icon" style="display: none;">💤</div>
+      </div>
 
-        <!-- 睡眠 Z 符號 SVG -->
-        <div class="sleep-fx" id="sleep-fx" style="display: none;">
-          <svg viewBox="0 0 60 60" width="50" height="50">
-            <text x="5" y="45" fill="#fff" font-weight="bold" font-size="22" opacity="0.8">Z</text>
-            <text x="25" y="30" fill="#fff" font-weight="bold" font-size="18" opacity="0.6">z</text>
-            <text x="40" y="18" fill="#fff" font-weight="bold" font-size="14" opacity="0.4">z</text>
-          </svg>
-        </div>
+      <!-- 呆火鱷角色容器 -->
+      <div class="pet-container" id="pet-container" onclick="tapPet()">
+        <div class="shadow"></div>
+        <!-- 角色本體 SVG 區域 -->
+        <div id="pokemon-sprite-box">
+          <!-- 預設載入呆火鱷精準側身 SVG -->
+          <svg class="fuecoco-svg" id="fuecoco-svg" viewBox="0 0 300 280" width="260" height="240">
+            <!-- 尾巴與背部斑紋 -->
+            <path d="M190 190 Q240 180 260 150 Q235 210 180 215 Z" fill="#d93829" stroke="#3d120c" stroke-width="4" stroke-linejoin="round"/>
+            <ellipse cx="225" cy="172" rx="12" ry="7" fill="#f4d03f" transform="rotate(-25 225 172)"/>
 
-        <!-- 呆火鱷本體 SVG -->
-        <svg class="fuecoco-svg" id="fuecoco-svg" viewBox="0 0 260 280" width="240" height="260">
-          <!-- 尾巴 -->
-          <g class="tail">
-            <path d="M185 215 Q235 205 245 180 Q230 230 180 235 Z" fill="#d93829" stroke="#5c1610" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M225 198 L242 183 L235 205 Z" fill="#f5b041"/>
-          </g>
+            <!-- 後腳 -->
+            <path d="M150 210 Q145 245 165 252 Q185 252 185 235 Z" fill="#b8291c" stroke="#3d120c" stroke-width="4"/>
+            <path d="M168 248 L175 256 L181 248 Z" fill="#2c3e50" stroke="#3d120c" stroke-width="2"/>
 
-          <!-- 後腳 -->
-          <ellipse cx="165" cy="248" rx="22" ry="12" fill="#b8291c" stroke="#5c1610" stroke-width="4"/>
-          <path d="M178 245 L186 248 L178 252" fill="#fff" stroke="#5c1610" stroke-width="2"/>
+            <!-- 身體主體 -->
+            <path d="M95 110 C90 70, 130 55, 175 75 C215 95, 220 160, 190 210 C160 250, 110 240, 95 210 C80 180, 100 140, 95 110 Z" fill="#e74c3c" stroke="#3d120c" stroke-width="4.5" stroke-linejoin="round"/>
 
-          <!-- 頭頂黃色呆毛（兩撮火苗狀） -->
-          <g class="hair-tuft">
-            <path d="M115 48 Q105 18 122 10 Q128 28 132 45 Z" fill="#f4d03f" stroke="#5c1610" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M130 46 Q142 15 155 22 Q148 36 142 48 Z" fill="#f4d03f" stroke="#5c1610" stroke-width="4" stroke-linejoin="round"/>
-          </g>
+            <!-- 頭頂呆毛火焰 -->
+            <g class="hair-flame">
+              <path d="M135 62 Q115 15 142 5 Q152 35 158 58 Z" fill="#f4d03f" stroke="#3d120c" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M152 56 Q170 18 185 28 Q172 48 165 62 Z" fill="#f4d03f" stroke="#3d120c" stroke-width="4" stroke-linejoin="round"/>
+            </g>
 
-          <!-- 紅色身體與頭部主輪廓 -->
-          <path d="M72 110 
-                   C68 65, 95 44, 130 44 
-                   C165 44, 192 65, 188 110 
-                   C195 145, 205 185, 192 225 
-                   C182 248, 155 254, 130 254 
-                   C105 254, 78 248, 68 225 
-                   C55 185, 65 145, 72 110 Z" 
-                fill="#e74c3c" stroke="#5c1610" stroke-width="4.5" stroke-linejoin="round"/>
+            <!-- 前腳 -->
+            <path d="M95 185 Q75 190 82 215 Q95 222 108 210 Z" fill="#e74c3c" stroke="#3d120c" stroke-width="4"/>
+            <path d="M82 212 L76 222 L88 218 Z" fill="#2c3e50" stroke="#3d120c" stroke-width="2"/>
 
-          <!-- 身體高光 -->
-          <path d="M85 80 Q95 58 120 54" fill="none" stroke="#ff7666" stroke-width="4" stroke-linecap="round"/>
+            <!-- 白色大型嘴部與臉罩 -->
+            <path d="M60 115 C55 90, 85 75, 135 85 C175 92, 185 130, 155 155 C125 180, 70 160, 60 115 Z" fill="#fdfefe" stroke="#3d120c" stroke-width="4.5"/>
 
-          <!-- 白色心形臉罩 -->
-          <path d="M130 72 
-                   C112 58, 82 65, 80 95 
-                   C78 125, 95 152, 130 156 
-                   C165 152, 182 125, 180 95 
-                   C178 65, 148 58, 130 72 Z" 
-                fill="#fdfefe" stroke="#5c1610" stroke-width="3.5"/>
+            <!-- 鼻孔 -->
+            <polygon points="72,102 78,107 72,110" fill="#3d120c"/>
 
-          <!-- 鼻孔 -->
-          <ellipse cx="121" cy="96" rx="2.5" ry="3.5" fill="#5c1610"/>
-          <ellipse cx="139" cy="96" rx="2.5" ry="3.5" fill="#5c1610"/>
+            <!-- 眼睛 -->
+            <ellipse cx="112" cy="105" rx="7" ry="11" fill="#1c2833" transform="rotate(-10 112 105)"/>
+            <circle cx="110" cy="100" r="2.5" fill="#fff"/>
 
-          <!-- 眼睛（清醒狀態） -->
-          <g id="eyes-open">
-            <!-- 左眼 -->
-            <ellipse cx="97" cy="94" rx="8.5" ry="10.5" fill="#1c2833"/>
-            <circle cx="94" cy="90" r="3" fill="#ffffff"/>
-            <circle cx="99" cy="97" r="1.5" fill="#ffffff"/>
-            <!-- 右眼 -->
-            <ellipse cx="163" cy="94" rx="8.5" ry="10.5" fill="#1c2833"/>
-            <circle cx="160" cy="90" r="3" fill="#ffffff"/>
-            <circle cx="165" cy="97" r="1.5" fill="#ffffff"/>
-          </g>
-
-          <!-- 眼睛（閉眼/睡覺/開心眯眼狀態） -->
-          <g id="eyes-closed" style="display: none;">
-            <path d="M88 95 Q97 86 106 95" fill="none" stroke="#1c2833" stroke-width="4" stroke-linecap="round"/>
-            <path d="M154 95 Q163 86 172 95" fill="none" stroke="#1c2833" stroke-width="4" stroke-linecap="round"/>
-          </g>
-
-          <!-- 臉頰紅暈 -->
-          <ellipse cx="86" cy="110" rx="7" ry="4" fill="#f1948a" opacity="0.7"/>
-          <ellipse cx="174" cy="110" rx="7" ry="4" fill="#f1948a" opacity="0.7"/>
-
-          <!-- 嘴巴（平時呆萌微張） -->
-          <g id="mouth-normal">
-            <path d="M98 114 Q130 110 162 114 Q160 144 130 144 Q100 144 98 114 Z" fill="#922b21" stroke="#5c1610" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- 開口大嘴巴與牙齒 -->
+            <path d="M78 122 Q130 115 152 135 Q145 168 110 165 Q75 162 78 122 Z" fill="#78281f" stroke="#3d120c" stroke-width="4"/>
             <!-- 舌頭 -->
-            <path d="M112 134 Q130 126 148 134 Q142 142 130 142 Q118 142 112 134 Z" fill="#ec7063"/>
-            <!-- 標誌性下排單顆方牙 -->
-            <rect x="114" y="131" width="9" height="9" rx="2" fill="#ffffff" stroke="#5c1610" stroke-width="2"/>
-            <rect x="137" y="131" width="9" height="9" rx="2" fill="#ffffff" stroke="#5c1610" stroke-width="2"/>
-          </g>
+            <path d="M95 152 Q120 142 138 152 Q130 162 110 162 Z" fill="#f1948a"/>
+            <!-- 標誌性大白牙 -->
+            <path d="M88 128 L98 128 L93 140 Z" fill="#fff" stroke="#3d120c" stroke-width="2"/>
+            <path d="M136 134 L146 136 L140 148 Z" fill="#fff" stroke="#3d120c" stroke-width="2"/>
 
-          <!-- 嘴巴（大口張開吃東西/開心） -->
-          <g id="mouth-happy" style="display: none;">
-            <path d="M92 110 Q130 105 168 110 Q168 152 130 152 Q92 152 92 110 Z" fill="#78281f" stroke="#5c1610" stroke-width="3.5"/>
-            <path d="M106 136 Q130 124 154 136 Q146 149 130 149 Q114 149 106 136 Z" fill="#f1948a"/>
-            <rect x="112" y="137" width="10" height="10" rx="2" fill="#ffffff" stroke="#5c1610" stroke-width="2"/>
-            <rect x="138" y="137" width="10" height="10" rx="2" fill="#ffffff" stroke="#5c1610" stroke-width="2"/>
-          </g>
-
-          <!-- 肚子上的黃色能量方塊（鱗片） -->
-          <rect x="113" y="176" width="34" height="30" rx="5" fill="#f4d03f" stroke="#5c1610" stroke-width="3.5"/>
-          <rect x="118" y="181" width="24" height="8" rx="2" fill="#f9e79f" opacity="0.6"/>
-
-          <!-- 左右短小手臂 -->
-          <path d="M68 168 Q46 175 52 192 Q62 198 74 186" fill="#e74c3c" stroke="#5c1610" stroke-width="4" stroke-linecap="round"/>
-          <path d="M192 168 Q214 175 208 192 Q198 198 186 186" fill="#e74c3c" stroke="#5c1610" stroke-width="4" stroke-linecap="round"/>
-
-          <!-- 前腳掌 -->
-          <ellipse cx="96" cy="252" rx="24" ry="13" fill="#e74c3c" stroke="#5c1610" stroke-width="4"/>
-          <path d="M82 254 L75 258 M94 256 L92 262" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-          
-          <ellipse cx="164" cy="252" rx="24" ry="13" fill="#e74c3c" stroke="#5c1610" stroke-width="4"/>
-          <path d="M178 254 L185 258 M166 256 L168 262" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <!-- 精緻向量便便（需清理時出現） -->
-      <div class="poop-item" id="poop-item" style="display: none;" onclick="cleanPoop()">
-        <svg viewBox="0 0 64 64" width="54" height="54">
-          <path d="M32 10 C38 10 40 16 36 20 C46 20 50 28 44 34 C54 36 58 48 48 54 L16 54 C6 48 10 36 20 34 C14 28 18 20 28 20 C24 16 26 10 32 10 Z" fill="#7e5109" stroke="#4a235a" stroke-width="3"/>
-          <path d="M22 44 Q32 48 42 44" fill="none" stroke="#a04000" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
+            <!-- 肚子黃色方塊 -->
+            <rect x="112" y="180" width="30" height="26" rx="4" fill="#f4d03f" stroke="#3d120c" stroke-width="4" transform="rotate(5 112 180)"/>
+          </svg>
+        </div>
       </div>
     </main>
 
-    <!-- 食物選擇彈出選單 -->
-    <div class="food-drawer" id="food-drawer" style="display: none;">
-      <button class="food-card" onclick="feedPet('apple')">
-        <svg viewBox="0 0 48 48" width="36" height="36">
-          <path d="M24 14 C16 10 8 16 10 28 C12 38 20 42 24 40 C28 42 36 38 38 28 C40 16 32 10 24 14 Z" fill="#e74c3c" stroke="#641e16" stroke-width="2.5"/>
-          <path d="M24 14 Q26 6 32 6" fill="none" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/>
-          <ellipse cx="29" cy="9" rx="5" ry="2.5" fill="#2ecc71" transform="rotate(-20 29 9)"/>
-        </svg>
+    <!-- 食物選單 -->
+    <div class="drawer" id="food-drawer" style="display: none;">
+      <button class="menu-card" onclick="feed('apple')">
+        <span class="ico">🍎</span>
         <span>香甜樹果</span>
-        <small>飽食+20</small>
+        <small>飽食+25</small>
       </button>
-
-      <button class="food-card" onclick="feedPet('sandwich')">
-        <svg viewBox="0 0 48 48" width="36" height="36">
-          <path d="M8 26 L24 12 L40 26 Z" fill="#f5cba7" stroke="#7e5109" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M8 26 Q16 31 24 26 Q32 31 40 26" fill="none" stroke="#27ae60" stroke-width="3"/>
-          <path d="M8 31 L40 31 L40 36 L8 36 Z" fill="#e67e22" stroke="#7e5109" stroke-width="2.5"/>
-        </svg>
-        <span>辣味三明治</span>
-        <small>飽食+35 心情+15</small>
+      <button class="menu-card" onclick="feed('sandwich')">
+        <span class="ico">🥪</span>
+        <span>特製三明治</span>
+        <small>飽食+40 心情+20</small>
       </button>
-
-      <button class="food-card" onclick="feedPet('potion')">
-        <svg viewBox="0 0 48 48" width="36" height="36">
-          <rect x="20" y="6" width="8" height="6" rx="2" fill="#bdc3c7" stroke="#2c3e50" stroke-width="2"/>
-          <path d="M16 16 L32 16 L36 38 C36 41 33 43 30 43 L18 43 C15 43 12 41 12 38 Z" fill="#3498db" stroke="#1b4f72" stroke-width="2.5"/>
-          <path d="M14 28 L34 28 L35 38 L13 38 Z" fill="#85c1e9"/>
-        </svg>
-        <span>元氣回復藥</span>
-        <small>能量+30 心情+10</small>
+      <button class="menu-card" onclick="feed('medicine')">
+        <span class="ico">💊</span>
+        <span>特效藥水</span>
+        <small>治癒感冒/恢復活力</small>
       </button>
     </div>
 
-    <!-- 底部全寬操作列 -->
-    <nav class="hud-bottom" id="hud-bottom">
-      <button class="action-btn" onclick="toggleFoodDrawer()">
-        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
-        <span>餵食</span>
-      </button>
-
-      <button class="action-btn" onclick="breatheFire()">
-        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
-        <span>練噴火</span>
-      </button>
-
-      <button class="action-btn" onclick="startMiniGame()">
-        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-        <span>接樹果</span>
-      </button>
-
-      <button class="action-btn" onclick="cleanPoop()">
-        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.36 2.72L20.78 4.14L15.06 9.85C16.13 11.39 16.28 13.24 15.38 14.44L9.06 8.12C10.26 7.22 12.11 7.37 13.65 8.44L19.36 2.72M5.93 17.57C3.92 15.56 2.69 13.16 2.35 10.92L7.23 8.83L14.67 16.27L12.58 21.15C10.34 20.81 7.94 19.58 5.93 17.57Z"/></svg>
-        <span>打掃</span>
-      </button>
-
-      <button class="action-btn" onclick="toggleSleep()" id="sleep-btn">
-        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
-        <span id="sleep-text">睡覺</span>
-      </button>
+    <!-- 底部操作列 -->
+    <nav class="hud-bottom">
+      <button class="nav-btn" onclick="toggleFoodDrawer()">🍎 餵食</button>
+      <button class="nav-btn" onclick="startMiniGame()">⚽ 踢球</button>
+      <button class="nav-btn" onclick="cleanPoop()">🧹 打掃</button>
+      <button class="nav-btn" onclick="toggleSleep()" id="sleep-btn">💤 睡眠</button>
     </nav>
   </div>
 
