@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>呆火鱷電子雞 | Fuecoco Tamagotchi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="device">
+    <div class="brand">POCKET MONSTER · FUECOCO</div>
+    
+    <!-- 螢幕區域 -->
+    <div class="screen" id="screen">
+      <div class="status-bar">
+        <span>飽食: <b id="hunger-val">80</b>%</span>
+        <span>心情: <b id="happy-val">80</b>%</span>
+        <span>能量: <b id="energy-val">80</b>%</span>
+      </div>
+
+      <div class="pet-area">
+        <!-- 純 CSS 繪製的呆火鱷 -->
+        <div class="fuecoco" id="pet">
+          <div class="hair"></div>
+          <div class="face-white">
+            <div class="eyes">
+              <div class="eye"></div>
+              <div class="eye"></div>
+            </div>
+            <div class="nostrils">
+              <div class="nostril"></div>
+              <div class="nostril"></div>
+            </div>
+            <div class="mouth" id="mouth">
+              <div class="tooth"></div>
+            </div>
+          </div>
+          <div class="belly-square"></div>
+        </div>
+        <div class="poop" id="poop" style="display: none;">💩</div>
+        <div class="zzz" id="zzz" style="display: none;">💤</div>
+      </div>
+
+      <div class="message-box" id="message">呆火鱷看起來很開心！</div>
+    </div>
+
+    <!-- 實體風格操作按鈕 -->
+    <div class="controls">
+      <button onclick="feedPet()">🍎 餵蘋果</button>
+      <button onclick="playWithPet()">🔥 噴火玩耍</button>
+      <button onclick="cleanPoop()">🧹 清理</button>
+      <button onclick="toggleSleep()" id="sleep-btn">💤 睡覺</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
