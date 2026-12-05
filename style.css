@@ -1,230 +1,441 @@
 * {
   box-sizing: border-box;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-body {
+body, html {
   margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+}
+
+/* 全螢幕場景容器 */
+.game-world {
+  position: relative;
+  width: 100vw;
   height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #2c2f33;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-/* 蛋形電子雞外殼 */
-.device {
-  width: 340px;
-  height: 440px;
-  background: linear-gradient(145deg, #e74c3c, #c0392b);
-  border-radius: 50% 50% 45% 45% / 55% 55% 40% 40%;
-  box-shadow: inset -8px -12px 20px rgba(0,0,0,0.3), 0 15px 30px rgba(0,0,0,0.5);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 35px 25px;
-  border: 6px solid #f1c40f;
-}
-
-.brand {
-  color: #f1c40f;
-  font-weight: bold;
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  margin-bottom: 12px;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
-}
-
-/* 液晶螢幕 */
-.screen {
-  width: 240px;
-  height: 220px;
-  background-color: #d5e8d4;
-  border: 6px solid #34495e;
-  border-radius: 16px;
-  box-shadow: inset 0 4px 10px rgba(0,0,0,0.2);
+  background: linear-gradient(180deg, #5dade2 0%, #aed6f1 55%, #82e0aa 55%, #2ecc71 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 10px;
-  position: relative;
-  transition: background-color 0.4s;
+  transition: background 0.8s ease;
 }
 
-.screen.night {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+/* 夜晚模式 */
+.game-world.night {
+  background: linear-gradient(180deg, #1b2631 0%, #283747 55%, #1e8449 55%, #145a32 100%);
 }
 
-.status-bar {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  border-bottom: 1px dashed rgba(0,0,0,0.2);
-  padding-bottom: 4px;
-}
-
-.pet-area {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-}
-
-/* 純 CSS 呆火鱷 */
-.fuecoco {
-  width: 90px;
-  height: 105px;
-  background-color: #e74c3c;
-  border-radius: 40px 40px 25px 25px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: bounce 1.5s infinite ease-in-out;
-  border: 3px solid #78281f;
-}
-
-/* 頭頂黃色呆毛 */
-.hair {
+/* 天空物件 */
+.sky-objects {
   position: absolute;
-  top: -14px;
-  width: 16px;
-  height: 18px;
-  background-color: #f1c40f;
-  border-radius: 4px;
-  border: 2px solid #78281f;
-  transform: rotate(-10deg);
-}
-
-/* 白色臉部區域 */
-.face-white {
-  width: 72px;
-  height: 55px;
-  background-color: #fdfefe;
-  border-radius: 30px 30px 15px 15px;
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 8px;
-}
-
-.eyes {
-  width: 48px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.eye {
-  width: 10px;
-  height: 10px;
-  background-color: #17202a;
-  border-radius: 50%;
-}
-
-.nostrils {
-  width: 22px;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-}
-
-.nostril {
-  width: 4px;
-  height: 4px;
-  background-color: #78281f;
-  border-radius: 50%;
-}
-
-.mouth {
-  width: 44px;
-  height: 16px;
-  background-color: #922b21;
-  border-radius: 4px 4px 12px 12px;
-  margin-top: 4px;
-  position: relative;
+  inset: 0;
+  pointer-events: none;
   overflow: hidden;
 }
 
-.tooth {
-  width: 8px;
-  height: 7px;
-  background-color: #ffffff;
+.celestial-body {
   position: absolute;
-  bottom: 0;
-  left: 10px;
+  top: 75px;
+  right: 12%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #f4d03f;
+  box-shadow: 0 0 35px #f1c40f;
+  transition: all 0.8s ease;
 }
 
-/* 肚子上的黃色方塊 */
-.belly-square {
-  width: 24px;
-  height: 20px;
-  background-color: #f1c40f;
-  margin-top: 6px;
-  border: 2px solid #b7950b;
+.game-world.night .celestial-body {
+  background: #fdfefe;
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
 }
 
-.poop {
+.cloud {
   position: absolute;
-  right: 20px;
-  bottom: 10px;
-  font-size: 24px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 50px;
+  animation: drift 35s linear infinite;
 }
 
-.zzz {
-  position: absolute;
-  top: 10px;
-  right: 25px;
-  font-size: 20px;
-  animation: float 1.5s infinite;
+.cloud-1 { width: 120px; height: 36px; top: 95px; left: -120px; }
+.cloud-2 { width: 90px; height: 28px; top: 150px; left: -90px; animation-delay: -15s; }
+
+.game-world.night .cloud { opacity: 0.15; }
+
+/* 頂部狀態欄 */
+.hud-top {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
 }
 
-.message-box {
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.level-badge {
+  background: #e74c3c;
+  color: #fff;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  box-shadow: 0 3px 0 #922b21;
+}
+
+.pet-name {
+  font-weight: 800;
+  font-size: 16px;
+  color: #1c2833;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-world.night .pet-name { color: #f8f9f9; }
+
+.title-tag {
   font-size: 12px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.6);
-  color: #2c3e50;
-  padding: 4px;
-  border-radius: 6px;
-  font-weight: bold;
-}
-
-/* 底部按鈕 */
-.controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 22px;
-  width: 230px;
-}
-
-button {
-  background-color: #f1c40f;
-  border: 3px solid #b7950b;
+  background: rgba(241, 196, 15, 0.9);
+  color: #5c1610;
+  padding: 2px 8px;
   border-radius: 20px;
-  padding: 8px 6px;
-  font-size: 13px;
-  font-weight: bold;
-  color: #78281f;
+}
+
+.exp-bar-bg {
+  width: 140px;
+  height: 7px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.exp-bar-fill {
+  height: 100%;
+  background: #f1c40f;
+  transition: width 0.3s ease;
+}
+
+.stats-group {
+  display: flex;
+  gap: 12px;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 6px 12px;
+  border-radius: 20px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.bar-track {
+  width: 65px;
+  height: 8px;
+  background: #e5e7e9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.bar-fill.hunger { background: #e74c3c; }
+.bar-fill.happy { background: #f1c40f; }
+.bar-fill.energy { background: #2ecc71; }
+
+/* 主舞台 */
+.stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.speech-bubble {
+  position: absolute;
+  top: 8%;
+  background: #ffffff;
+  color: #2c3e50;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  animation: popIn 0.3s ease;
+  max-width: 85%;
+  text-align: center;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px 8px 0;
+  border-style: solid;
+  border-color: #ffffff transparent transparent;
+}
+
+/* 呆火鱷容器與互動動畫 */
+.pet-wrapper {
+  position: relative;
   cursor: pointer;
-  box-shadow: 0 4px 0 #b7950b;
-  transition: transform 0.1s;
+  transition: transform 0.15s ease;
+  margin-top: 60px;
 }
 
-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #b7950b;
+.pet-wrapper:active {
+  transform: scale(0.95);
 }
 
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+.fuecoco-svg {
+  animation: idleBounce 2s infinite ease-in-out;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,0.15));
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); opacity: 1; }
-  50% { transform: translateY(-8px); opacity: 0.5; }
+.pet-wrapper.sleeping .fuecoco-svg {
+  animation: sleepBreathe 3.5s infinite ease-in-out;
+}
+
+.pet-wrapper.jump .fuecoco-svg {
+  animation: happyJump 0.5s ease;
+}
+
+.pet-shadow {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 50%;
+}
+
+/* 噴火特效 */
+.fire-burst {
+  position: absolute;
+  top: -75px;
+  left: 50%;
+  transform: translateX(-50%) scale(0);
+  width: 90px;
+  height: 90px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.fire-burst.active {
+  transform: translateX(-50%) scale(1.2);
+  opacity: 1;
+}
+
+.sleep-fx {
+  position: absolute;
+  top: -20px;
+  right: 10px;
+  animation: floatUp 2s infinite ease-in-out;
+}
+
+/* 便便 */
+.poop-item {
+  position: absolute;
+  bottom: 14%;
+  right: 22%;
+  cursor: pointer;
+  animation: wobble 1.5s infinite ease-in-out;
+}
+
+/* 食物選擇抽屜 */
+.food-drawer {
+  position: absolute;
+  bottom: 95px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 12px 16px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.food-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #f8f9f9;
+  border: 2px solid #e5e7e9;
+  border-radius: 14px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.food-card:hover {
+  border-color: #e74c3c;
+  transform: translateY(-3px);
+}
+
+.food-card span {
+  font-weight: 700;
+  font-size: 13px;
+  color: #2c3e50;
+}
+
+.food-card small {
+  font-size: 11px;
+  color: #7f8c8d;
+}
+
+/* 底部控制列 */
+.hud-bottom {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.action-btn {
+  flex: 1;
+  max-width: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 16px;
+  background: #f4f6f7;
+  color: #2c3e50;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.action-btn:hover {
+  background: #e74c3c;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* 小遊戲介面 */
+.minigame-hud {
+  position: absolute;
+  top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 15px;
+  z-index: 30;
+}
+
+.btn-exit-game {
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.falling-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.falling-berry {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+}
+
+/* 愛心飄浮粒子 */
+.heart-particle {
+  position: absolute;
+  pointer-events: none;
+  animation: floatHeart 1s ease-out forwards;
+}
+
+/* 關鍵影格動畫 */
+@keyframes idleBounce {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(0.96) translateY(4px); }
+}
+
+@keyframes sleepBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03, 0.97); }
+}
+
+@keyframes happyJump {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-35px) scale(1.05); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(-12px); opacity: 0.4; }
+}
+
+@keyframes floatHeart {
+  0% { transform: translateY(0) scale(0.6); opacity: 1; }
+  100% { transform: translateY(-70px) scale(1.2); opacity: 0; }
+}
+
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100vw + 250px)); }
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
 }
